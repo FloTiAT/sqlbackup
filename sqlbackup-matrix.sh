@@ -165,8 +165,12 @@ prepare_cross() {
 
 # Remove every container / network of a target
 remove_target() {
-  local n="$1"
-  rt rm -f "$n" "${n}-srv" >/dev/null 2>&1
+  local n="$1" c
+  # One name per call: Podman 4.9 skips the whole "rm -f a b" (exit 0, nothing removed)
+  # when one of the names does not exist, and only cross targets have a "-srv" container.
+  for c in "$n" "${n}-srv"; do
+    rt rm -f "$c" >/dev/null 2>&1
+  done
   rt network rm "${n}-net" >/dev/null 2>&1
   return 0
 }
